@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>NOVA // 01</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+  :root {
+
+    --bg: #191919;
+
+    --surface: #232323;
+
+    --surface-hover: #2b2b2b;
+
+    --user-bubble: #262626;
+
+    --border: rgba(255, 255, 255, 0.08);
+
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text: #ececec;
+
+    --text-muted: #8e8e8e;
+
+    --accent: #d97757;
+
+    --danger: #e55353;
+
+  }
+
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+
+  html, body {
+
+    height: 100%;
+
+    background: var(--bg);
+
+    color: var(--text);
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    -webkit-font-smoothing: antialiased;
+
+    overflow: hidden;
+
+  }
+
+
+
+  /* Minimal Top Header */
+
+  header {
+
+    position: fixed;
+
+    top: 0; left: 0; right: 0;
+
+    height: 52px;
+
+    padding: 0 22px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    background: rgba(25, 25, 25, 0.88);
+
+    backdrop-filter: blur(12px);
+
+    z-index: 30;
+
+  }
+
+
+
+  .brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    letter-spacing: 0.04em;
+
+    color: var(--text-muted);
+
+  }
+
+
+
+  .brand strong {
+
+    color: var(--text);
+
+    font-weight: 600;
+
+  }
+
+
+
+  /* Hidden status hook for JS compatibility */
+
+  #statusLabel { display: none !important; }
+
+
+
+  .top-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+  }
+
+
+
+  .top-btn {
+
+    background: transparent;
+
+    border: 1px solid var(--border);
+
+    color: var(--text-muted);
+
+    font-family: 'Inter', sans-serif;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    padding: 5px 11px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition: all 0.15s ease;
+
+  }
+
+
+
+  .top-btn:hover {
+
+    background: var(--surface);
+
+    color: var(--text);
+
+    border-color: var(--border-strong);
+
+  }
+
+
+
+  .top-btn.active {
+
+    color: var(--text);
+
+    background: var(--surface);
+
+    border-color: var(--border-strong);
+
+  }
+
+
+
+  /* Centered Feed */
+
+  main#feed {
+
+    position: absolute;
+
+    top: 52px;
+
+    bottom: 118px;
+
+    left: 0;
+
+    right: 0;
+
+    overflow-y: auto;
+
+    padding: 28px 20px 40px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+  }
+
+
+
+  main#feed::-webkit-scrollbar { width: 6px; }
+
+  main#feed::-webkit-scrollbar-thumb {
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border-radius: 99px;
+
+  }
+
+
+
+  .empty-hero {
+
+    margin: auto;
+
+    text-align: center;
+
+    padding-bottom: 40px;
+
+  }
+
+
+
+  .hero-title {
+
+    font-family: 'Newsreader', Georgia, serif;
+
+    font-size: 30px;
+
+    font-weight: 400;
+
+    letter-spacing: -0.01em;
+
+    color: var(--text);
+
+  }
+
+
+
+  /* Message Rows */
+
+  .entry {
+
+    width: 100%;
+
+    max-width: 720px;
+
+    margin-bottom: 24px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    animation: fadeIn 0.18s ease-out;
+
+  }
+
+
+
+  @keyframes fadeIn {
+
+    from { opacity: 0; transform: translateY(4px); }
+
+    to { opacity: 1; transform: translateY(0); }
+
+  }
+
+
+
+  /* User Bubble (Right-aligned Claude Pill) */
+
+  .entry.user {
+
+    align-items: flex-end;
+
+  }
+
+
+
+  .entry.user .entry-body {
+
+    background: var(--user-bubble);
+
+    border: 1px solid var(--border);
+
+    color: var(--text);
+
+    padding: 10px 16px;
+
+    border-radius: 14px;
+
+    font-size: 14.5px;
+
+    line-height: 1.55;
+
+    max-width: 78%;
+
+    white-space: pre-wrap;
+
+    word-break: break-word;
+
+  }
+
+
+
+  /* Nova Response (Left-aligned Serif Prose) */
+
+  .entry.agent {
+
+    align-items: flex-start;
+
+  }
+
+
+
+  .entry.agent .entry-body {
+
+    font-family: 'Newsreader', Georgia, serif;
+
+    font-size: 18px;
+
+    line-height: 1.65;
+
+    color: var(--text);
+
+    max-width: 92%;
+
+    white-space: pre-wrap;
+
+    word-break: break-word;
+
+  }
+
+
+
+  .entry-meta {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 8px;
+
+    opacity: 0;
+
+    transition: opacity 0.15s ease;
+
+    font-size: 11.5px;
+
+    color: var(--text-muted);
+
+  }
+
+
+
+  .entry.agent:hover .entry-meta {
+
+    opacity: 1;
+
+  }
+
+
+
+  .meta-btn {
+
+    background: transparent;
+
+    border: none;
+
+    color: var(--text-muted);
+
+    cursor: pointer;
+
+    padding: 3px 6px;
+
+    border-radius: 5px;
+
+    font-size: 11.5px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+  }
+
+
+
+  .meta-btn:hover {
+
+    background: var(--surface);
+
+    color: var(--text);
+
+  }
+
+
+
+  /* Bottom Claude Composer Box */
+
+  .composer-wrap {
+
+    position: fixed;
+
+    bottom: 20px;
+
+    left: 0;
+
+    right: 0;
+
+    display: flex;
+
+    justify-content: center;
+
+    padding: 0 20px;
+
+    z-index: 30;
+
+    pointer-events: none;
+
+  }
+
+
+
+  .composer {
+
+    pointer-events: auto;
+
+    width: 100%;
+
+    max-width: 720px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border-strong);
+
+    border-radius: 16px;
+
+    padding: 12px 14px 10px 16px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    transition: border-color 0.15s ease;
+
+  }
+
+
+
+  .composer:focus-within {
+
+    border-color: rgba(255, 255, 255, 0.24);
+
+  }
+
+
+
+  .composer-top {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+  }
+
+
+
+  #prompt {
+
+    flex: 1;
+
+    background: transparent;
+
+    border: none;
+
+    outline: none;
+
+    color: var(--text);
+
+    font-family: 'Inter', sans-serif;
+
+    font-size: 14.5px;
+
+    line-height: 1.5;
+
+  }
+
+
+
+  #prompt::placeholder {
+
+    color: var(--text-muted);
+
+  }
+
+
+
+  .composer-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+  }
+
+
+
+  .composer-hint {
+
+    font-size: 11.5px;
+
+    color: var(--text-muted);
+
+  }
+
+
+
+  .action-group {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+  }
+
+
+
+  .icon-pill {
+
+    background: transparent;
+
+    border: 1px solid transparent;
+
+    color: var(--text-muted);
+
+    font-family: 'Inter', sans-serif;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    padding: 5px 9px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    transition: all 0.15s ease;
+
+  }
+
+
+
+  .icon-pill:hover {
+
+    background: var(--surface-hover);
+
+    color: var(--text);
+
+  }
+
+
+
+  .icon-pill.mic-pill.recording {
+
+    color: var(--danger);
+
+    background: rgba(229, 83, 83, 0.14);
+
+  }
+
+
+
+  .icon-pill.stop-pill {
+
+    display: none;
+
+    color: var(--danger);
+
+    background: rgba(229, 83, 83, 0.14);
+
+  }
+
+
+
+  body.is-busy .icon-pill.stop-pill {
+
+    display: inline-flex;
+
+  }
+
+
+
+  .send-btn {
+
+    width: 30px;
+
+    height: 30px;
+
+    border-radius: 8px;
+
+    border: none;
+
+    background: var(--accent);
+
+    color: #fff;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition: opacity 0.15s ease, transform 0.1s ease;
+
+  }
+
+
+
+  .send-btn:hover { opacity: 0.9; }
+
+  .send-btn:active { transform: scale(0.96); }
+
+
+
+  /* Bear Avatar */
+
+  #nova-avatar {
+
+    position: fixed;
+
+    bottom: 24px;
+
+    right: 26px;
+
+    z-index: 40;
+
+    transition: transform 0.15s ease;
+
+  }
+
+  #nova-avatar.speaking { animation: nova-bob 0.35s infinite alternate ease-in-out; }
+
+  #nova-avatar.speaking #nova-mouth {
+
+    transform-origin: 60px 76px;
+
+    animation: nova-talk 0.18s infinite alternate ease-in-out;
+
+  }
+
+  @keyframes nova-bob { from { transform: translateY(0px); } to { transform: translateY(-3px); } }
+
+  @keyframes nova-talk {
+
+    0% { transform: scaleY(0.35); }
+
+    50% { transform: scaleY(1.25); }
+
+    100% { transform: scaleY(0.6); }
+
+  }
+
+
+
+  /* Always show meta row slightly on touch/hover and keep Speak accessible */
+
+  .entry.agent .entry-meta {
+
+    opacity: 0.72;
+
+  }
+
+  .entry.agent:hover .entry-meta {
+
+    opacity: 1;
+
+  }
+
+
+
+  /* Floating selection popover for "Read this part out loud" */
+
+  #selectionMenu {
+
+    position: fixed;
+
+    display: none;
+
+    z-index: 60;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border-strong);
+
+    border-radius: 10px;
+
+    padding: 4px;
+
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  }
+
+  #selectionMenu.visible {
+
+    display: block;
+
+  }
+
+  #readSelectionBtn {
+
+    background: transparent;
+
+    border: none;
+
+    color: var(--text);
+
+    font-family: 'Inter', sans-serif;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    padding: 6px 11px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    white-space: nowrap;
+
+    transition: background 0.14s ease;
+
+  }
+
+  #readSelectionBtn:hover {
+
+    background: var(--surface-hover);
+
+  }
+
+
+#nova-figurine .fig-caption {
+  padding: 10px 4px 12px 4px;
+  text-align: center;
+  line-height: 1.35;
+}
+#nova-figurine .fig-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e5e5e5;
+  letter-spacing: 0.02em;
+}
+#nova-figurine .fig-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #888888;
+}
+
+
+#nova-agent-header {
+  position: fixed;
+  left: 120px;
+  top: calc(28vh - 38px);
+  width: 210px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5e5e5;
+  z-index: 35;
+  pointer-events: none;
+  user-select: none;
+}
+
+
+
+
+#nova-hide-toggle {
+  position: fixed;
+  left: 120px;
+  top: calc(28vh - 68px);
+  width: 210px;
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  color: #8a8a8a;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 0;
+  cursor: pointer;
+  z-index: 36;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+#nova-hide-toggle:hover {
+  color: #e5e5e5;
+  border-color: #4a4a4a;
+}
+body.agent-hidden #nova-figurine,
+body.agent-hidden #nova-agent-header {
+  display: none !important;
+}
+body.agent-hidden #nova-hide-toggle {
+  top: 72px;
+  left: 24px;
+  width: auto;
+  padding: 5px 12px;
+}
+
+</style>
+
+<style id="nova-figurine-style">
+#nova-figurine {
+  position: fixed;
+  left: 120px;
+  top: 28vh;
+  width: 210px;
+  padding: 10px 10px 0 10px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  z-index: 35;
+  pointer-events: none;
+  user-select: none;
+}
+#nova-figurine .fig-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+#nova-figurine img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#nova-figurine .fig-top {
+  position: relative;
+  z-index: 2;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 64% 63.5%, 36% 63.5%, 0 62%);
+}
+#nova-figurine .fig-jaw {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(0 62%, 36% 63.5%, 64% 63.5%, 100% 62%, 100% 100%, 0 100%);
+  transform-origin: 50% 63%;
+  transition: transform 0.06s linear;
+}
+#nova-figurine .fig-mouth-bg {
+  position: absolute;
+  left: 36%;
+  top: 61.5%;
+  width: 28%;
+  height: 7%;
+  background: #140c0c;
+  border-radius: 50%;
+  z-index: 0;
+  opacity: 0;
+}
+#nova-figurine.speaking .fig-mouth-bg {
+  opacity: 1;
+}
+#nova-figurine.speaking .fig-jaw {
+  animation: nova-jaw-flap 0.14s infinite alternate ease-in-out;
+}
+@keyframes nova-jaw-flap {
+  0%   { transform: translateY(0px); }
+  100% { transform: translateY(6px); }
+}
+
+[class*="mascot"],
+[id*="mascot"],
+[class*="bear"],
+[id*="bear"],
+button[aria-label*="bear" i],
+button[aria-label*="mascot" i] {
+  display: none !important;
+}
+</style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div class="brand">
+
+      <strong>NOVA</strong> <span>// 01</span>
+
+      <span id="statusLabel">READY</span>
+
+    </div>
+
+    <div class="top-actions">
+
+      <button type="button" class="top-btn active" id="ttsBtn">VOICE: ON</button>
+
+      <button type="button" class="top-btn" id="resetBtn">CLEAR</button>
+
+    </div>
+
+  </header>
+
+
+
+  <main id="feed">
+
+    <div class="empty-hero" id="emptyHero">
+
+      <div class="hero-title">Good to see you, Adi.</div>
+
+    </div>
+
+  </main>
+
+
+
+  <div class="composer-wrap">
+
+    <div class="composer">
+
+      <div class="composer-top">
+
+        <input id="prompt" type="text" placeholder="Write a message..." autocomplete="off" autofocus />
+
+      </div>
+
+      <div class="composer-actions">
+
+        <span class="composer-hint">Local &bull; Ollama</span>
+
+        <div class="action-group">
+
+          <button type="button" class="icon-pill stop-pill" id="stopBtn" title="Stop speaking">Stop</button>
+
+          <button type="button" class="icon-pill mic-pill" id="micBtn" title="Voice input">
+
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+
+          </button>
+
+          <button type="button" class="send-btn" id="sendBtn" title="Send">
+
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Custom Bear Avatar -->
+
+  <div id="nova-avatar" title="Nova">
+
+    <svg width="72" height="72" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <circle cx="32" cy="34" r="16" fill="#232323" stroke="#ececec" stroke-width="3"/>
+
+      <circle cx="88" cy="34" r="16" fill="#232323" stroke="#ececec" stroke-width="3"/>
+
+      <circle cx="60" cy="64" r="38" fill="#232323" stroke="#ececec" stroke-width="3"/>
+
+      <circle cx="46" cy="56" r="9" fill="#ececec"/>
+
+      <circle cx="74" cy="56" r="9" fill="#ececec"/>
+
+      <circle id="pupil-left" cx="46" cy="56" r="4" fill="#191919"/>
+
+      <circle id="pupil-right" cx="74" cy="56" r="4" fill="#191919"/>
+
+      <ellipse cx="60" cy="67" rx="5" ry="3.5" fill="#ececec"/>
+
+      <path id="nova-mouth" d="M 45 76 Q 60 84 75 76" fill="none" stroke="#ececec" stroke-width="3" stroke-linecap="round"/>
+
+    </svg>
+
+  </div>
+
+
+
+<script>
+
+  let ttsEnabled = true;
+
+  let currentAbort = null;
+
+
+
+  const feed = document.getElementById('feed');
+
+  const input = document.getElementById('prompt');
+
+  const ttsBtn = document.getElementById('ttsBtn');
+
+  const resetBtn = document.getElementById('resetBtn');
+
+  const stopBtn = document.getElementById('stopBtn');
+
+  const micBtn = document.getElementById('micBtn');
+
+  const sendBtn = document.getElementById('sendBtn');
+
+  const statusLabel = document.getElementById('statusLabel');
+
+
+
+  function setStatus(cls, text) {
+
+    document.body.classList.remove('is-busy', 'is-listening');
+
+    if (cls) document.body.classList.add(cls);
+
+    if (statusLabel) statusLabel.textContent = text;
+
+  }
+
+
+
+  window.setNovaSpeaking = function(active) {
+
+    const el = document.getElementById('nova-avatar');
+
+    if (el) el.classList.toggle('speaking', Boolean(active));
+
+  };
+
+
+
+  async function stopEverything() {
+
+    if (currentAbort) {
+
+      currentAbort.abort();
+
+      currentAbort = null;
+
+    }
+
+    window.setNovaSpeaking(false);
+
+    await fetch('/stop', { method: 'POST' }).catch(() => {});
+
+    setStatus('', 'READY');
+
+    input.focus();
+
+  }
+
+
+
+  stopBtn.addEventListener('click', stopEverything);
+
+
+
+  ttsBtn.addEventListener('click', () => {
+
+    ttsEnabled = !ttsEnabled;
+
+    ttsBtn.textContent = ttsEnabled ? 'VOICE: ON' : 'VOICE: OFF';
+
+    ttsBtn.classList.toggle('active', ttsEnabled);
+
+    if (!ttsEnabled) {
+
+      fetch('/stop', { method: 'POST' }).catch(() => {});
+
+      window.setNovaSpeaking(false);
+
+      if (!currentAbort && !document.body.classList.contains('is-listening')) {
+
+        setStatus('', 'READY');
+
+      }
+
+    }
+
+  });
+
+
+
+  resetBtn.addEventListener('click', async () => {
+
+    await stopEverything();
+
+    await fetch('/clear', { method: 'POST' }).catch(() => {});
+
+    feed.innerHTML = '<div class="empty-hero" id="emptyHero"><div class="hero-title">Good to see you, Adi.</div></div>';
+
+    input.focus();
+
+  });
+
+
+
+  function appendEntry(role, text) {
+
+    const hero = document.getElementById('emptyHero');
+
+    if (hero) hero.remove();
+
+
+
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const entry = document.createElement('div');
+
+    entry.className = 'entry ' + role;
+
+
+
+    const body = document.createElement('div');
+
+    body.className = 'entry-body';
+
+    body.textContent = text;
+
+    entry.appendChild(body);
+
+
+
+    if (role === 'agent') {
+
+      const meta = document.createElement('div');
+
+      meta.className = 'entry-meta';
+
+
+
+      const copyBtn = document.createElement('button');
+
+      copyBtn.type = 'button';
+
+      copyBtn.className = 'meta-btn';
+
+      copyBtn.textContent = 'Copy';
+
+      copyBtn.addEventListener('click', () => {
+
+        navigator.clipboard.writeText(body.textContent || '');
+
+        copyBtn.textContent = 'Copied';
+
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+
+      });
+
+
+
+      const speakBtn = document.createElement('button');
+
+      speakBtn.type = 'button';
+
+      speakBtn.className = 'meta-btn';
+
+      speakBtn.title = 'Read response out loud';
+
+      speakBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Speak';
+
+      speakBtn.addEventListener('click', async () => {
+
+        const msgText = (body.textContent || '').trim();
+
+        if (!msgText) return;
+
+        document.body.classList.add('is-busy');
+
+        await fetch('/speak', {
+
+          method: 'POST',
+
+          headers: { 'Content-Type': 'application/json' },
+
+          body: JSON.stringify({ text: msgText })
+
+        }).catch(() => {});
+
+      });
+
+
+
+      const ts = document.createElement('span');
+
+      ts.textContent = time;
+
+
+
+      meta.appendChild(copyBtn);
+
+      meta.appendChild(speakBtn);
+
+      meta.appendChild(ts);
+
+      entry.appendChild(meta);
+
+    }
+
+
+
+    feed.appendChild(entry);
+
+    feed.scrollTop = feed.scrollHeight;
+
+    return body;
+
+  }
+
+
+
+  async function sendMessage() {
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    if (currentAbort) currentAbort.abort();
+
+    currentAbort = new AbortController();
+
+    input.value = '';
+
+    appendEntry('user', text);
+
+    const body = appendEntry('agent', '');
+
+    setStatus('is-busy', 'SPEAKING');
+
+
+
+    try {
+
+      const res = await fetch('/chat', {
+
+        method: 'POST',
+
+        headers: { 'Content-Type': 'application/json' },
+
+        body: JSON.stringify({ message: text, speak: ttsEnabled }),
+
+        signal: currentAbort.signal
+
+      });
+
+      const reader = res.body.getReader();
+
+      const decoder = new TextDecoder();
+
+      while (true) {
+
+        const { value, done } = await reader.read();
+
+        if (done) break;
+
+        body.textContent += decoder.decode(value, { stream: true });
+
+        feed.scrollTop = feed.scrollHeight;
+
+      }
+
+    } catch (err) {
+
+      if (err.name !== 'AbortError') {
+
+        body.textContent = 'Error: ' + err.message;
+
+      }
+
+    } finally {
+
+      currentAbort = null;
+
+      try {
+
+        const sp = await fetch('/speaking', { cache: 'no-store' }).then(r => r.json());
+
+        if (!sp.speaking) setStatus('', 'READY');
+
+      } catch (_) {
+
+        setStatus('', 'READY');
+
+      }
+
+    }
+
+  }
+
+
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  input.addEventListener('keydown', (e) => {
+
+    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+
+  });
+
+
+
+  micBtn.addEventListener('click', async () => {
+
+    await stopEverything();
+
+    micBtn.classList.add('recording');
+
+    input.placeholder = 'Listening...';
+
+    setStatus('is-listening', 'LISTENING');
+
+    try {
+
+      const res = await fetch('/listen', { method: 'POST' });
+
+      const data = await res.json();
+
+      if (data.text) { input.value = data.text; sendMessage(); }
+
+    } finally {
+
+      micBtn.classList.remove('recording');
+
+      input.placeholder = 'Write a message...';
+
+      if (document.body.classList.contains('is-listening')) setStatus('', 'READY');
+
+    }
+
+  });
+
+
+
+  // Mouse-tracking eyes for the bear avatar
+
+  document.addEventListener('mousemove', (e) => {
+
+    const svg = document.querySelector('#nova-avatar svg');
+
+    if (!svg) return;
+
+    const rect = svg.getBoundingClientRect();
+
+    const cx = rect.left + rect.width / 2;
+
+    const cy = rect.top + rect.height / 2;
+
+    const dx = Math.max(-3.2, Math.min(3.2, (e.clientX - cx) / 90));
+
+    const dy = Math.max(-3.2, Math.min(3.2, (e.clientY - cy) / 90));
+
+    const pl = document.getElementById('pupil-left');
+
+    const pr = document.getElementById('pupil-right');
+
+    if (pl) { pl.setAttribute('cx', 46 + dx); pl.setAttribute('cy', 56 + dy); }
+
+    if (pr) { pr.setAttribute('cx', 74 + dx); pr.setAttribute('cy', 56 + dy); }
+
+  });
+
+
+
+  // Poll /speaking to keep bear mouth & Stop button synced with SAPI
+
+  setInterval(async () => {
+
+    try {
+
+      const res = await fetch('/speaking', { cache: 'no-store' });
+
+      if (!res.ok) return;
+
+      const data = await res.json();
+
+      const active = Boolean(data.speaking);
+
+      window.setNovaSpeaking(active);
+
+      if (active) {
+
+        document.body.classList.add('is-busy');
+
+      } else if (!currentAbort && !document.body.classList.contains('is-listening')) {
+
+        document.body.classList.remove('is-busy');
+
+      }
+
+    } catch (_) {}
+
+  }, 150);
+
+</script>
+
+
+
+  <!-- Selection Popover -->
+
+  <div id="selectionMenu" role="menu">
+
+    <button type="button" id="readSelectionBtn" role="menuitem">
+
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+
+      Read this part out loud
+
+    </button>
+
+  </div>
+
+<script>
+
+(() => {
+
+  const menu = document.getElementById('selectionMenu');
+
+  const btn = document.getElementById('readSelectionBtn');
+
+  if (!menu || !btn) return;
+
+  let currentText = '';
+
+
+
+  function hideMenu() {
+
+    currentText = '';
+
+    menu.classList.remove('visible');
+
+  }
+
+
+
+  function getSelectedAgentText() {
+
+    const sel = window.getSelection();
+
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+
+    const text = sel.toString().trim();
+
+    if (!text) return null;
+
+    const range = sel.getRangeAt(0);
+
+    const node = range.commonAncestorContainer;
+
+    const el = node.nodeType === 1 ? node : node.parentElement;
+
+    if (!el || !el.closest('.entry.agent .entry-body')) return null;
+
+    return { text, rect: range.getBoundingClientRect() };
+
+  }
+
+
+
+  async function speakSnippet(snippet) {
+
+    if (!snippet) return;
+
+    document.body.classList.add('is-busy');
+
+    await fetch('/speak', {
+
+      method: 'POST',
+
+      headers: { 'Content-Type': 'application/json' },
+
+      body: JSON.stringify({ text: snippet })
+
+    }).catch(() => {});
+
+  }
+
+
+
+  function showAt(x, y, text) {
+
+    currentText = text;
+
+    const left = Math.max(12, Math.min(window.innerWidth - 200, x));
+
+    const top = Math.max(58, Math.min(window.innerHeight - 50, y));
+
+    menu.style.left = left + 'px';
+
+    menu.style.top = top + 'px';
+
+    menu.classList.add('visible');
+
+  }
+
+
+
+  document.addEventListener('mouseup', (e) => {
+
+    if (menu.contains(e.target)) return;
+
+    if (e.button === 2) return;
+
+    setTimeout(() => {
+
+      const info = getSelectedAgentText();
+
+      if (!info || !info.rect) { hideMenu(); return; }
+
+      showAt(info.rect.left + info.rect.width / 2 - 80, info.rect.top - 42, info.text);
+
+    }, 10);
+
+  });
+
+
+
+  document.addEventListener('contextmenu', (e) => {
+
+    const info = getSelectedAgentText();
+
+    if (!info) { hideMenu(); return; }
+
+    e.preventDefault();
+
+    showAt(e.clientX, e.clientY, info.text);
+
+  });
+
+
+
+  document.addEventListener('mousedown', (e) => {
+
+    if (!menu.contains(e.target)) hideMenu();
+
+  });
+
+
+
+  btn.addEventListener('click', async () => {
+
+    const snippet = currentText;
+
+    hideMenu();
+
+    await speakSnippet(snippet);
+
+  });
+
+})();
+
+</script>
+
+<div id="nova-agent-header" aria-hidden="true">YOUR AGENT</div>
+<div id="nova-figurine" aria-hidden="true">
+
+  <div class="fig-wrap">
+
+    <div class="fig-mouth-bg"></div>
+
+    <img class="fig-top" src="/figurine/figurine.png" alt="" onerror="document.getElementById('nova-figurine').style.display='none'" />
+
+    <img class="fig-jaw" src="/figurine/figurine.png" alt="" />
+
+  </div>
+
+  <div class="fig-caption">
+    <div class="fig-name">jeffery epstein</div>
+    <div class="fig-sub">former child pred</div>
+  </div>
+</div>
+
+<script id="nova-figurine-sync">
+
+(() => {
+
+  const el = document.getElementById("nova-figurine");
+
+  if (!el) return;
+
+  setInterval(async () => {
+
+    try {
+
+      const r = await fetch("/speaking", { cache: "no-store" });
+
+      if (!r.ok) return;
+
+      const d = await r.json();
+
+      el.classList.toggle("speaking", Boolean(d && d.speaking));
+
+    } catch (_) {}
+
+  }, 150);
+
+})();
+
+</script>
+
+<script id="nova-hide-bottom-right">
+(() => {
+  const hideCornerBadge = () => {
+    document.querySelectorAll("body *").forEach((el) => {
+      if (el.closest("#nova-figurine")) return;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const nearBottomRight =
+        (s.position === "fixed" || s.position === "sticky" || s.position === "absolute") &&
+        r.right > window.innerWidth - 140 &&
+        r.bottom > window.innerHeight - 140 &&
+        r.width > 16 && r.width < 140 &&
+        r.height > 16 && r.height < 140;
+      if (nearBottomRight) {
+        el.style.display = "none";
+      }
+    });
+  };
+  hideCornerBadge();
+  new MutationObserver(hideCornerBadge).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+<button id="nova-hide-toggle" type="button" title="Toggle Agent (Alt+H)">Hide Agent</button>
+<script id="nova-hide-toggle-script">
+(() => {
+  const btn = document.getElementById("nova-hide-toggle");
+  const setHidden = (hide) => {
+    document.body.classList.toggle("agent-hidden", hide);
+    if (btn) btn.textContent = hide ? "Show Agent" : "Hide Agent";
+    try { localStorage.setItem("nova_agent_hidden", hide ? "1" : "0"); } catch (_) {}
+  };
+  btn?.addEventListener("click", () => {
+    setHidden(!document.body.classList.contains("agent-hidden"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.key.toLowerCase() === "h") {
+      e.preventDefault();
+      setHidden(!document.body.classList.contains("agent-hidden"));
+    }
+  });
+  try {
+    if (localStorage.getItem("nova_agent_hidden") === "1") setHidden(true);
+  } catch (_) {}
+})();
+</script>
+</body>
+
+</html>
+
